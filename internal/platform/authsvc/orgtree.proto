@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package auth.v1; // contract owned by indyzai.auth-svc (api/proto/orgtree.proto); keep in step
+
+// Read-only access to a tenant's organization tree for other services.
+// Send `authorization: Bearer <token>` metadata with either
+//   - a workload token with scope `org:read` whose audience is the auth issuer URL
+//     (POST /oauth/token, service account); an account bound to a tenant can read only that tenant, or
+//   - a user's access token; the user must belong to the tenant.
+service OrgTreeService {
+  rpc GetOrgTree (GetOrgTreeRequest) returns (GetOrgTreeResponse);
+}
+
+message GetOrgTreeRequest {
+  string tenant_id = 1;
+  // Return only this unit and everything below it. Empty returns the whole tree.
+  string root_node_id = 2;
+}
+
+message OrgNode {
+  string id = 1;
+  // Absent on top-level units.
+  optional string parent_id = 2;
+  // company, division, department, team, unit, location, or any lowercase slug.
+  string kind = 3;
+  string name = 4;
+  optional string code = 5;
+  optional string description = 6;
+  int32 sort_order = 7;
+  // Increases on every change to the unit.
+  int64 version = 8;
+  int32 member_count = 9;
+  // The calling user's role on the unit (org_admin, manager, member or viewer),
+  // inherited ones included. Empty when they hold none, and for service callers.
+  string my_role = 10;
+}
+
+message GetOrgTreeResponse {
+  string tenant_id = 1;
+  // Flat list, siblings in display order. Build the tree from parent_id.
+  repeated OrgNode nodes = 2;
+}

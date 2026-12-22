@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+
+package auth.v1; // contract owned by indyzai.auth-svc (api/proto/session.proto); keep in step
+
+service SessionService {
+  rpc ValidateSession (ValidateSessionRequest) returns (ValidateSessionResponse);
+  rpc RefreshSession (RefreshSessionRequest) returns (RefreshSessionResponse);
+}
+
+message UserProfile {
+  string first_name = 1;
+  string last_name = 2;
+  string phone = 3;
+  string avatar_url = 4;
+}
+
+message UserSettings {
+  string theme = 1;
+  google.protobuf.Any preferences = 2;
+}
+
+message User {
+  string email = 1;
+  UserProfile profile = 2;
+  UserSettings settings = 3;
+  string role = 4;
+  repeated string permissions = 5;
+}
+
+message Tenant {
+  string id = 1;
+  string name = 2;
+  optional string domain = 3;
+  optional string full_name = 4;
+  optional string description = 5;
+  string role = 6;
+}
+
+message ValidateSessionRequest {
+  string access_token = 1;
+  string client_id = 2;
+}
+
+message RefreshSessionRequest {
+  string refresh_token = 1;
+  string client_id = 2;
+}
+
+message ValidateSessionResponse {
+  bool valid = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  repeated Tenant tenants = 5;
+  repeated string roles = 6;
+  string message = 7;
+  User user = 8;
+  string device_id = 9;
+  repeated string scope = 10;
+}
+
+message RefreshSessionResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 expires_in = 3;
+}

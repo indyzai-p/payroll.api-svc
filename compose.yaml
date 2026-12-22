@@ -1,0 +1,37 @@
+# Payroll API only. The database (PAYROLL_DB: mysql, postgres or oracle) runs in the shared stack
+# (../../indyzai.infra) and is reached through indyzai.db-svc, which also installs the schema
+# (migrations/<engine>/payroll). This repo holds no database credentials. Use `make up`.
+name: indyzai-payroll
+
+networks:
+  shared:
+    name: indyzai-shared
+    external: true
+
+services:
+  api:
+    container_name: payroll-api
+    build: .
+    image: localhost/indyzai-payroll-api:local
+    restart: always
+    mem_limit: 96m
+    environment:
+      PAYROLL_DB: ${PAYROLL_DB:-mysql}
+      DBSVC_ADDR: ${DBSVC_ADDR:-db-${PAYROLL_DB:-mysql}-svc:9090}
+      DBSVC_MODULE: payroll
+      DBSVC_SERVICE: payroll-api
+      DBSVC_TOKEN: ${DBSVC_PAYROLL_TOKEN:?run make up, which creates it in indyzai.db-svc}
+      AUTH_GRPC_ADDR: ${AUTH_GRPC_ADDR:-auth-api:30051}
+      PAYROLL_ENCRYPTION_KEYS: ${PAYROLL_ENCRYPTION_KEYS:?run make setup first}
+      PAYROLL_ENCRYPTION_ACTIVE_KEY_ID: ${PAYROLL_ENCRYPTION_ACTIVE_KEY_ID:?run make setup first}
+      PAYROLL_WORKSPACE_ROLES: ${PAYROLL_WORKSPACE_ROLES:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:9401,*.${GATEWAY_DOMAIN:-indyzai.local},*.indyzai.com}
+    # Plain HTTP, so loopback only. Browsers use the gateway's HTTPS (api.<domain>/payroll/).
+    ports:
+      - "${PAYROLL_API_BIND:-127.0.0.1}:${PAYROLL_API_PORT:-9402}:8080"
+    healthcheck:
+      test: ["CMD", "service", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [shared]

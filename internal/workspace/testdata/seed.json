@@ -1,0 +1,906 @@
+{
+ "organization": {
+  "units": [
+   {
+    "id": "org-retail",
+    "parentId": "",
+    "name": "Indyz Commerce",
+    "kind": "organization"
+   },
+   {
+    "id": "org-services",
+    "parentId": "",
+    "name": "Indyz Hospitality",
+    "kind": "organization"
+   },
+   {
+    "id": "bu-in",
+    "parentId": "org-retail",
+    "name": "India Retail",
+    "kind": "business-unit",
+    "countryId": "IN"
+   },
+   {
+    "id": "bu-us",
+    "parentId": "org-retail",
+    "name": "US Retail",
+    "kind": "business-unit",
+    "countryId": "US"
+   },
+   {
+    "id": "bu-in-cafe",
+    "parentId": "org-services",
+    "name": "India Cafés",
+    "kind": "business-unit",
+    "countryId": "IN"
+   },
+   {
+    "id": "bu-gb",
+    "parentId": "org-services",
+    "name": "UK Hospitality",
+    "kind": "business-unit",
+    "countryId": "GB"
+   },
+   {
+    "id": "bu-de",
+    "parentId": "org-services",
+    "name": "Germany Hospitality",
+    "kind": "business-unit",
+    "countryId": "DE"
+   }
+  ]
+ },
+ "employeeProfiles": {},
+ "employeeDeclarations": {},
+ "pos": {
+  "branches": [
+   {
+    "id": "store-central",
+    "name": "Central store",
+    "code": "CTR",
+    "active": true,
+    "businessUnitId": "bu-in"
+   },
+   {
+    "id": "store-north",
+    "name": "North store",
+    "code": "NTH",
+    "active": true,
+    "businessUnitId": "bu-in"
+   },
+   {
+    "id": "store-us",
+    "name": "New York store",
+    "code": "NYC",
+    "active": true,
+    "businessUnitId": "bu-us"
+   },
+   {
+    "id": "store-gb",
+    "name": "London café",
+    "code": "LON",
+    "active": true,
+    "businessUnitId": "bu-gb"
+   },
+   {
+    "id": "store-de",
+    "name": "Berlin café",
+    "code": "BER",
+    "active": true,
+    "businessUnitId": "bu-de"
+   },
+   {
+    "id": "store-in-cafe",
+    "name": "Bengaluru café",
+    "code": "BLR",
+    "active": true,
+    "businessUnitId": "bu-in-cafe"
+   }
+  ],
+  "shifts": []
+ },
+ "people": [
+  {
+   "id": "IZ001",
+   "name": "Aarav Sharma",
+   "dept": "Engineering",
+   "role": "Senior Engineer",
+   "ctc": 2400000,
+   "status": "Active",
+   "pan": "ABCPS1234K",
+   "joined": "2021-04-12",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [],
+   "branchId": "store-central",
+   "posStaffId": "POS-IZ001",
+   "currency": "INR",
+   "manager": "IZ006",
+   "costCenter": "Product",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "aarav@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ002",
+   "name": "Priya Nair",
+   "dept": "Design",
+   "role": "Product Designer",
+   "ctc": 1600000,
+   "status": "Active",
+   "pan": "BCDPN2345L",
+   "joined": "2022-01-03",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [],
+   "branchId": "store-central",
+   "posStaffId": "POS-IZ002",
+   "currency": "INR",
+   "manager": "IZ006",
+   "costCenter": "Operations",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "priya@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ003",
+   "name": "Rohan Mehta",
+   "dept": "Sales",
+   "role": "Account Executive",
+   "ctc": 1100000,
+   "status": "Active",
+   "pan": "CDEPM3456M",
+   "joined": "2020-08-21",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [],
+   "branchId": "store-north",
+   "posStaffId": "POS-IZ003",
+   "currency": "INR",
+   "manager": "IZ006",
+   "costCenter": "Operations",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "rohan@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ004",
+   "name": "Sneha Iyer",
+   "dept": "Finance",
+   "role": "Payroll Analyst",
+   "ctc": 1300000,
+   "status": "Active",
+   "pan": "DEFPI4567N",
+   "joined": "2019-11-15",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [],
+   "branchId": "store-central",
+   "posStaffId": "POS-IZ004",
+   "currency": "INR",
+   "manager": "IZ006",
+   "costCenter": "Operations",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "sneha@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ005",
+   "name": "Kabir Singh",
+   "dept": "Engineering",
+   "role": "DevOps Lead",
+   "ctc": 2800000,
+   "status": "On Notice",
+   "pan": "EFGPS5678P",
+   "joined": "2018-06-01",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [],
+   "branchId": "store-central",
+   "posStaffId": "POS-IZ005",
+   "currency": "INR",
+   "manager": "IZ006",
+   "costCenter": "Product",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "kabir@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ006",
+   "name": "Ananya Rao",
+   "dept": "HR",
+   "role": "HR Business Partner",
+   "ctc": 1400000,
+   "status": "Active",
+   "pan": "FGHPR6789Q",
+   "joined": "2023-02-20",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [
+    "org-retail"
+   ],
+   "branchId": "store-central",
+   "posStaffId": "POS-IZ006",
+   "currency": "INR",
+   "manager": "",
+   "costCenter": "Operations",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "ananya@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ007",
+   "name": "Vikram Joshi",
+   "dept": "Sales",
+   "role": "Regional Manager",
+   "ctc": 2100000,
+   "status": "Active",
+   "pan": "GHIPJ7890R",
+   "joined": "2017-09-09",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [],
+   "branchId": "store-north",
+   "posStaffId": "POS-IZ007",
+   "currency": "INR",
+   "manager": "IZ006",
+   "costCenter": "Operations",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "vikram@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ008",
+   "name": "Meera Kapoor",
+   "dept": "Engineering",
+   "role": "QA Engineer",
+   "ctc": 1200000,
+   "status": "Exited",
+   "pan": "HIJPK8901S",
+   "joined": "2021-12-01",
+   "businessUnitId": "bu-in",
+   "managedUnitIds": [],
+   "branchId": "store-central",
+   "posStaffId": "POS-IZ008",
+   "currency": "INR",
+   "manager": "IZ006",
+   "costCenter": "Product",
+   "bank": "4821",
+   "ifsc": "HDFC0001234",
+   "email": "meera@indyz.com",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka"
+  },
+  {
+   "id": "IZ009",
+   "name": "Olivia Carter",
+   "dept": "Store operations",
+   "role": "Store Manager",
+   "ctc": 78000,
+   "status": "Active",
+   "pan": "DEMO-ID-IZ009",
+   "joined": "2026-04-01",
+   "currency": "USD",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "DEMO",
+   "email": "olivia.carter@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "New York",
+   "businessUnitId": "bu-us",
+   "branchId": "store-us",
+   "posStaffId": "POS-IZ009",
+   "managedUnitIds": []
+  },
+  {
+   "id": "IZ010",
+   "name": "Ethan Brooks",
+   "dept": "Store operations",
+   "role": "Sales Associate",
+   "ctc": 54000,
+   "status": "Active",
+   "pan": "DEMO-ID-IZ010",
+   "joined": "2026-04-01",
+   "currency": "USD",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "DEMO",
+   "email": "ethan.brooks@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "New York",
+   "businessUnitId": "bu-us",
+   "branchId": "store-us",
+   "posStaffId": "POS-IZ010",
+   "managedUnitIds": []
+  },
+  {
+   "id": "IZ011",
+   "name": "Amelia Clarke",
+   "dept": "Store operations",
+   "role": "Café Manager",
+   "ctc": 48000,
+   "status": "Active",
+   "pan": "DEMO-ID-IZ011",
+   "joined": "2026-04-01",
+   "currency": "GBP",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "DEMO",
+   "email": "amelia.clarke@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "London",
+   "businessUnitId": "bu-gb",
+   "branchId": "store-gb",
+   "posStaffId": "POS-IZ011",
+   "managedUnitIds": []
+  },
+  {
+   "id": "IZ012",
+   "name": "Oliver Wilson",
+   "dept": "HR",
+   "role": "HR Partner",
+   "ctc": 62000,
+   "status": "Active",
+   "pan": "DEMO-ID-IZ012",
+   "joined": "2026-04-01",
+   "currency": "GBP",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "DEMO",
+   "email": "oliver.wilson@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "London",
+   "businessUnitId": "bu-gb",
+   "branchId": "store-gb",
+   "posStaffId": "POS-IZ012",
+   "managedUnitIds": [
+    "org-services"
+   ]
+  },
+  {
+   "id": "IZ013",
+   "name": "Mia Schneider",
+   "dept": "Store operations",
+   "role": "Store Manager",
+   "ctc": 52000,
+   "status": "Active",
+   "pan": "DEMO-ID-IZ013",
+   "joined": "2026-04-01",
+   "currency": "EUR",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "DEMO",
+   "email": "mia.schneider@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Berlin",
+   "businessUnitId": "bu-de",
+   "branchId": "store-de",
+   "posStaffId": "POS-IZ013",
+   "managedUnitIds": []
+  },
+  {
+   "id": "IZ014",
+   "name": "Leon Fischer",
+   "dept": "Store operations",
+   "role": "Barista",
+   "ctc": 38000,
+   "status": "Active",
+   "pan": "DEMO-ID-IZ014",
+   "joined": "2026-04-01",
+   "currency": "EUR",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "DEMO",
+   "email": "leon.fischer@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Berlin",
+   "businessUnitId": "bu-de",
+   "branchId": "store-de",
+   "posStaffId": "POS-IZ014",
+   "managedUnitIds": []
+  },
+  {
+   "id": "IZ015",
+   "name": "Diya Menon",
+   "dept": "Store operations",
+   "role": "Café Manager",
+   "ctc": 720000,
+   "status": "Active",
+   "pan": "ABCDE1234F",
+   "joined": "2026-04-01",
+   "currency": "INR",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "HDFC0001234",
+   "email": "diya.menon@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka",
+   "businessUnitId": "bu-in-cafe",
+   "branchId": "store-in-cafe",
+   "posStaffId": "POS-IZ015",
+   "managedUnitIds": []
+  },
+  {
+   "id": "IZ016",
+   "name": "Arjun Das",
+   "dept": "Store operations",
+   "role": "Barista",
+   "ctc": 420000,
+   "status": "Active",
+   "pan": "ABCDE1234F",
+   "joined": "2026-04-01",
+   "currency": "INR",
+   "manager": "",
+   "costCenter": "Stores",
+   "bank": "12345678",
+   "ifsc": "HDFC0001234",
+   "email": "arjun.das@example.test",
+   "onboarding": [
+    "Identity",
+    "Bank details",
+    "Contract"
+   ],
+   "state": "Karnataka",
+   "businessUnitId": "bu-in-cafe",
+   "branchId": "store-in-cafe",
+   "posStaffId": "POS-IZ016",
+   "managedUnitIds": []
+  }
+ ],
+ "requests": [
+  {
+   "id": "EX-IZ009",
+   "employeeId": "IZ009",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 75,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "EX-IZ010",
+   "employeeId": "IZ010",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 75,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "EX-IZ011",
+   "employeeId": "IZ011",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 75,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "EX-IZ012",
+   "employeeId": "IZ012",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 75,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "EX-IZ013",
+   "employeeId": "IZ013",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 75,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "EX-IZ014",
+   "employeeId": "IZ014",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 75,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "EX-IZ015",
+   "employeeId": "IZ015",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 1200,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "EX-IZ016",
+   "employeeId": "IZ016",
+   "kind": "Expense",
+   "title": "Store supplies",
+   "category": "Equipment",
+   "amount": 1200,
+   "receipt": "demo-supplies.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Demo claim submitted"
+   ]
+  },
+  {
+   "id": "AP-1",
+   "employeeId": "IZ002",
+   "kind": "Salary Change",
+   "title": "Revision 16L → 18L",
+   "amount": 0,
+   "newCtc": 1800000,
+   "status": "Pending",
+   "level": 1,
+   "history": [
+    "Submitted for approval"
+   ]
+  },
+  {
+   "id": "AP-2",
+   "employeeId": "IZ003",
+   "kind": "Salary Change",
+   "title": "Promotion hike 12%",
+   "amount": 0,
+   "newCtc": 1232000,
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Submitted for approval"
+   ]
+  },
+  {
+   "id": "AP-3",
+   "employeeId": "IZ001",
+   "kind": "Reimbursement",
+   "title": "Travel claim ₹12,400",
+   "amount": 12400,
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Submitted for approval"
+   ]
+  },
+  {
+   "id": "AP-4",
+   "employeeId": "IZ005",
+   "kind": "Leave Settlement",
+   "title": "Encash 14 days",
+   "amount": 0,
+   "status": "Pending",
+   "level": 1,
+   "history": [
+    "Submitted for approval"
+   ]
+  },
+  {
+   "id": "AP-5",
+   "employeeId": "IZ004",
+   "kind": "Salary Change",
+   "title": "Arrears ₹22,000",
+   "amount": 22000,
+   "status": "Pending",
+   "level": 1,
+   "history": [
+    "Submitted for approval"
+   ]
+  },
+  {
+   "id": "EX-104",
+   "employeeId": "IZ001",
+   "kind": "Expense",
+   "title": "Travel",
+   "category": "Travel",
+   "amount": 6200,
+   "receipt": "travel-receipt.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Submitted"
+   ]
+  },
+  {
+   "id": "EX-103",
+   "employeeId": "IZ001",
+   "kind": "Expense",
+   "title": "Internet",
+   "category": "Internet",
+   "amount": 2450,
+   "receipt": "internet.pdf",
+   "status": "Pending",
+   "level": 0,
+   "history": [
+    "Submitted"
+   ]
+  },
+  {
+   "id": "EX-099",
+   "employeeId": "IZ001",
+   "kind": "Expense",
+   "title": "Meals",
+   "category": "Meals",
+   "amount": 1800,
+   "receipt": "meals.pdf",
+   "status": "Reimbursed",
+   "level": 2,
+   "history": [
+    "Paid in September payroll"
+   ]
+  },
+  {
+   "id": "LV-101",
+   "employeeId": "IZ001",
+   "kind": "Leave",
+   "title": "Annual leave",
+   "leaveType": "Annual",
+   "from": "2026-09-14",
+   "to": "2026-09-16",
+   "days": 3,
+   "amount": 0,
+   "status": "Approved",
+   "level": 2,
+   "history": [
+    "Approved"
+   ]
+  },
+  {
+   "id": "TK-221",
+   "employeeId": "IZ001",
+   "kind": "Support",
+   "title": "HRA not reflected in Sep payslip",
+   "amount": 0,
+   "status": "In progress",
+   "level": 0,
+   "history": [
+    "Opened"
+   ],
+   "replies": [
+    "Payroll team: We are checking the September adjustment."
+   ]
+  },
+  {
+   "id": "TK-198",
+   "employeeId": "IZ001",
+   "kind": "Support",
+   "title": "Form 16 for FY 25–26",
+   "amount": 0,
+   "status": "Resolved",
+   "level": 0,
+   "history": [
+    "Resolved"
+   ],
+   "replies": [
+    "Payroll team: Your Form 16 is now available in Payslips."
+   ]
+  }
+ ],
+ "run": {
+  "month": "October 2026",
+  "stage": 0,
+  "adjustments": {},
+  "paid": false
+ },
+ "runs": [],
+ "filings": [
+  {
+   "name": "Provident Fund (PF)",
+   "due": "15 Nov 2026",
+   "amount": 182400,
+   "status": "Filed",
+   "state": "Karnataka"
+  },
+  {
+   "name": "ESI",
+   "due": "15 Nov 2026",
+   "amount": 18650,
+   "status": "Filed",
+   "state": "Karnataka"
+  },
+  {
+   "name": "TDS (Form 24Q)",
+   "due": "07 Nov 2026",
+   "amount": 1046000,
+   "status": "Pending",
+   "state": "Karnataka"
+  },
+  {
+   "name": "Professional Tax",
+   "due": "20 Nov 2026",
+   "amount": 31200,
+   "status": "Scheduled",
+   "state": "Karnataka"
+  }
+ ],
+ "profile": {
+  "Name": "Aarav Sharma",
+  "Email": "aarav@indyz.com",
+  "PAN": "ABCPS1234K",
+  "Bank account": "4821",
+  "IFSC": "HDFC0001234",
+  "Address": "12 MG Road, Bengaluru",
+  "Emergency contact": "Neha Sharma · +91 98450 11223"
+ },
+ "declarations": {
+  "80C (PPF, ELSS, LIC)": {
+   "amount": 150000,
+   "proof": "elss-statement.pdf"
+  },
+  "80D (Health insurance)": {
+   "amount": 18000,
+   "proof": ""
+  },
+  "HRA rent receipts": {
+   "amount": 0,
+   "proof": ""
+  },
+  "80CCD(1B) NPS": {
+   "amount": 0,
+   "proof": ""
+  }
+ },
+ "audit": [
+  {
+   "id": "AUD-1",
+   "at": "2026-10-24T06:00:00Z",
+   "actor": "System",
+   "action": "Demo workspace initialized"
+  }
+ ],
+ "settings": {
+  "role": "HR Admin",
+  "levels": [
+   "Manager",
+   "HR",
+   "Finance"
+  ],
+  "mfa": false,
+  "sso": false,
+  "privacy": true,
+  "notifications": true
+ },
+ "integrations": [
+  {
+   "name": "BambooHR",
+   "connected": false,
+   "syncedAt": ""
+  },
+  {
+   "name": "Zoho People",
+   "connected": false,
+   "syncedAt": ""
+  },
+  {
+   "name": "Bank sandbox",
+   "connected": false,
+   "syncedAt": ""
+  },
+  {
+   "name": "Regulatory sandbox",
+   "connected": true,
+   "syncedAt": "2026-10-24T06:00:00Z"
+  }
+ ],
+ "notifications": [
+  {
+   "id": "N1",
+   "text": "October payroll is ready for inputs",
+   "read": false
+  },
+  {
+   "id": "N2",
+   "text": "TDS filing due 7 November",
+   "read": false
+  }
+ ]
+}
