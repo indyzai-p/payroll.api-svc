@@ -5,7 +5,7 @@ DBSVC_DIR ?= $(firstword $(wildcard ../../indyzai.db-svc ../indyzai.db-svc) ../.
 -include $(DBSVC_DIR)/.env
 -include .env
 PAYROLL_DB ?= mysql
-export PAYROLL_DB DBSVC_PAYROLL_TOKEN PAYROLL_ENCRYPTION_KEYS PAYROLL_ENCRYPTION_ACTIVE_KEY_ID GATEWAY_DOMAIN
+export PAYROLL_DB DBSVC_PAYROLL_TOKEN PAYROLL_ENCRYPTION_KEYS PAYROLL_ENCRYPTION_ACTIVE_KEY_ID PAYROLL_AMQP_PASSWORD GATEWAY_DOMAIN
 
 .PHONY: setup dbsvc up down logs ps test build
 # Creates .env with a new encryption key, once. Losing the key makes stored workspaces unreadable.

@@ -1,6 +1,8 @@
 package workspace
 
 import (
+	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 )
@@ -80,5 +82,78 @@ func TestAccess(t *testing.T) {
 		if err == nil {
 			t.Errorf("%s was allowed", name)
 		}
+	}
+}
+
+func TestMaskingAndOwnPay(t *testing.T) {
+	nodes := []Node{{ID: "n-in", Name: "India", Code: "IN", MyRole: "manager"}}
+	s := Seed()
+	s.SyncOrganization("tenant", "Acme", nodes)
+	var other string
+	for i := range s.People {
+		if p := &s.People[i]; p.Currency == "INR" {
+			p.BusinessUnitID = "n-in"
+			if p.ID != DefaultEmployee {
+				other = p.ID
+			}
+		}
+	}
+	hr, ok := s.ResolveAccess(false, s.person(DefaultEmployee).Email, nodes)
+	if !ok || hr.Role != AccessHR {
+		t.Fatalf("access: %+v %v", hr, ok)
+	}
+
+	view := s.Project(hr, "u")
+	stored, shown := *s.person(other), *view.person(other)
+	if shown.PAN != mask(stored.PAN) || shown.Bank != mask(stored.Bank) || shown.PAN == stored.PAN || shown.Bank == stored.Bank {
+		t.Fatalf("other people's identifiers are not masked: %q %q", shown.PAN, shown.Bank)
+	}
+	if view.person(DefaultEmployee).PAN != s.person(DefaultEmployee).PAN {
+		t.Fatal("own identifiers were masked")
+	}
+
+	run := func(name, body string) (*State, error) {
+		next, err := Apply(s, name, s.Unmask(name, []byte(body)), Actor{User: "u", Employee: DefaultEmployee, Now: time.Now()})
+		if err == nil {
+			err = Guard(hr, name, s, next)
+		}
+		return next, err
+	}
+	save := func(p Person) string {
+		raw, err := json.Marshal(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+
+	shown.Manager = stored.Manager
+	shown.Dept = "Changed"
+	next, err := run("employee.save", save(shown))
+	if err != nil {
+		t.Fatalf("saving a masked record: %v", err)
+	}
+	if got := next.person(other); got.PAN != stored.PAN || got.Bank != stored.Bank || got.Dept != "Changed" {
+		t.Fatalf("masked save stored %q %q", got.PAN, got.Bank)
+	}
+
+	own := *s.person(DefaultEmployee)
+	own.CTC *= 2
+	for name, err := range map[string]error{
+		"own salary": func() error { _, err := run("employee.save", save(own)); return err }(),
+		"own bonus": func() error {
+			_, err := run("payroll.adjust", `{"id":"`+DefaultEmployee+`","values":{"bonus":1000}}`)
+			return err
+		}(),
+	} {
+		var e *Error
+		if !errors.As(err, &e) || e.Status != 403 {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+
+	s.Requests = append(s.Requests, Request{ID: "EX-own", EmployeeID: DefaultEmployee, Kind: "Expense", Title: "Taxi", Amount: 10, Status: "Pending", History: []string{}})
+	if _, err := run("request.decide", `{"id":"EX-own"}`); err == nil {
+		t.Error("approving an own expense was allowed")
 	}
 }

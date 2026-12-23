@@ -1,0 +1,468 @@
+{
+  "country": "IN",
+  "currency": "INR",
+  "taxYear": "FY 2026-27",
+  "sources": [
+    "https://cleartax.in/s/income-tax-slabs",
+    "https://www.caclubindia.com/articles/epf-wage-ceiling-increased-to-rs-25-000-from-rs-15-000-new-rules-from-17th-september-2026-56352.asp",
+    "https://kredily.com/professional-tax-slab/"
+  ],
+  "versions": [
+    {
+      "effectiveFrom": "2026-04-01",
+      "structure": {
+        "basic": 0.5,
+        "hra": 0.2,
+        "special": 0.3
+      },
+      "contributions": [
+        {
+          "id": "pf",
+          "name": "Provident Fund",
+          "base": "basic",
+          "employee": 0.12,
+          "employer": 0.12,
+          "cap": 15000
+        },
+        {
+          "id": "esi",
+          "name": "ESI",
+          "base": "gross",
+          "employee": 0.0075,
+          "employer": 0.0325,
+          "maxGross": 21000
+        },
+        {
+          "id": "gratuity",
+          "name": "Gratuity provision",
+          "base": "basic",
+          "employee": 0,
+          "employer": 0.0481
+        }
+      ],
+      "levies": [
+        {
+          "id": "pt",
+          "name": "Professional Tax",
+          "byState": {
+            "Karnataka": {
+              "bands": [
+                {
+                  "upTo": 24999,
+                  "amount": 0
+                },
+                {
+                  "amount": 200
+                }
+              ],
+              "february": 300
+            },
+            "Maharashtra": {
+              "bands": [
+                {
+                  "upTo": 7500,
+                  "amount": 0
+                },
+                {
+                  "upTo": 10000,
+                  "amount": 175
+                },
+                {
+                  "amount": 200
+                }
+              ],
+              "february": 300
+            },
+            "Tamil Nadu": {
+              "bands": [
+                {
+                  "upTo": 3500,
+                  "amount": 0
+                },
+                {
+                  "amount": 208
+                }
+              ]
+            },
+            "Delhi": {
+              "bands": [
+                {
+                  "amount": 0
+                }
+              ]
+            }
+          },
+          "default": {
+            "bands": [
+              {
+                "amount": 200
+              }
+            ]
+          }
+        }
+      ],
+      "incomeTax": {
+        "default": "new",
+        "regimes": {
+          "new": {
+            "standardDeduction": 75000,
+            "slabs": [
+              {
+                "upTo": 400000,
+                "rate": 0
+              },
+              {
+                "upTo": 800000,
+                "rate": 0.05
+              },
+              {
+                "upTo": 1200000,
+                "rate": 0.1
+              },
+              {
+                "upTo": 1600000,
+                "rate": 0.15
+              },
+              {
+                "upTo": 2000000,
+                "rate": 0.2
+              },
+              {
+                "upTo": 2400000,
+                "rate": 0.25
+              },
+              {
+                "rate": 0.3
+              }
+            ],
+            "rebate": {
+              "upTo": 1200000,
+              "max": 60000,
+              "marginalRelief": true
+            },
+            "surcharge": [
+              {
+                "above": 5000000,
+                "rate": 0.1
+              },
+              {
+                "above": 10000000,
+                "rate": 0.15
+              },
+              {
+                "above": 20000000,
+                "rate": 0.25
+              }
+            ],
+            "cess": 0.04
+          },
+          "old": {
+            "standardDeduction": 50000,
+            "slabs": [
+              {
+                "upTo": 250000,
+                "rate": 0
+              },
+              {
+                "upTo": 500000,
+                "rate": 0.05
+              },
+              {
+                "upTo": 1000000,
+                "rate": 0.2
+              },
+              {
+                "rate": 0.3
+              }
+            ],
+            "rebate": {
+              "upTo": 500000,
+              "max": 12500
+            },
+            "declarations": true,
+            "surcharge": [
+              {
+                "above": 5000000,
+                "rate": 0.1
+              },
+              {
+                "above": 10000000,
+                "rate": 0.15
+              },
+              {
+                "above": 20000000,
+                "rate": 0.25
+              },
+              {
+                "above": 50000000,
+                "rate": 0.37
+              }
+            ],
+            "cess": 0.04
+          }
+        }
+      },
+      "leave": {
+        "Annual": {
+          "days": 15,
+          "carryForward": 30
+        },
+        "Sick": {
+          "days": 8
+        },
+        "Casual": {
+          "days": 6
+        }
+      },
+      "holidays": [
+        "01-26",
+        "08-15",
+        "10-02"
+      ],
+      "settlement": {
+        "gratuity": {
+          "minYears": 5,
+          "days": 15,
+          "divisor": 26,
+          "cap": 2000000
+        },
+        "encashment": {
+          "leave": "Annual",
+          "divisor": 30
+        }
+      },
+      "notes": [
+        "Tamil Nadu professional tax is a simplified two-band figure: verify with the local body.",
+        "HRA exemption and loss set-off are not modelled."
+      ]
+    },
+    {
+      "effectiveFrom": "2026-10-01",
+      "structure": {
+        "basic": 0.5,
+        "hra": 0.2,
+        "special": 0.3
+      },
+      "contributions": [
+        {
+          "id": "pf",
+          "name": "Provident Fund",
+          "base": "basic",
+          "employee": 0.12,
+          "employer": 0.12,
+          "cap": 25000
+        },
+        {
+          "id": "esi",
+          "name": "ESI",
+          "base": "gross",
+          "employee": 0.0075,
+          "employer": 0.0325,
+          "maxGross": 21000
+        },
+        {
+          "id": "gratuity",
+          "name": "Gratuity provision",
+          "base": "basic",
+          "employee": 0,
+          "employer": 0.0481
+        }
+      ],
+      "levies": [
+        {
+          "id": "pt",
+          "name": "Professional Tax",
+          "byState": {
+            "Karnataka": {
+              "bands": [
+                {
+                  "upTo": 24999,
+                  "amount": 0
+                },
+                {
+                  "amount": 200
+                }
+              ],
+              "february": 300
+            },
+            "Maharashtra": {
+              "bands": [
+                {
+                  "upTo": 7500,
+                  "amount": 0
+                },
+                {
+                  "upTo": 10000,
+                  "amount": 175
+                },
+                {
+                  "amount": 200
+                }
+              ],
+              "february": 300
+            },
+            "Tamil Nadu": {
+              "bands": [
+                {
+                  "upTo": 3500,
+                  "amount": 0
+                },
+                {
+                  "amount": 208
+                }
+              ]
+            },
+            "Delhi": {
+              "bands": [
+                {
+                  "amount": 0
+                }
+              ]
+            }
+          },
+          "default": {
+            "bands": [
+              {
+                "amount": 200
+              }
+            ]
+          }
+        }
+      ],
+      "incomeTax": {
+        "default": "new",
+        "regimes": {
+          "new": {
+            "standardDeduction": 75000,
+            "slabs": [
+              {
+                "upTo": 400000,
+                "rate": 0
+              },
+              {
+                "upTo": 800000,
+                "rate": 0.05
+              },
+              {
+                "upTo": 1200000,
+                "rate": 0.1
+              },
+              {
+                "upTo": 1600000,
+                "rate": 0.15
+              },
+              {
+                "upTo": 2000000,
+                "rate": 0.2
+              },
+              {
+                "upTo": 2400000,
+                "rate": 0.25
+              },
+              {
+                "rate": 0.3
+              }
+            ],
+            "rebate": {
+              "upTo": 1200000,
+              "max": 60000,
+              "marginalRelief": true
+            },
+            "surcharge": [
+              {
+                "above": 5000000,
+                "rate": 0.1
+              },
+              {
+                "above": 10000000,
+                "rate": 0.15
+              },
+              {
+                "above": 20000000,
+                "rate": 0.25
+              }
+            ],
+            "cess": 0.04
+          },
+          "old": {
+            "standardDeduction": 50000,
+            "slabs": [
+              {
+                "upTo": 250000,
+                "rate": 0
+              },
+              {
+                "upTo": 500000,
+                "rate": 0.05
+              },
+              {
+                "upTo": 1000000,
+                "rate": 0.2
+              },
+              {
+                "rate": 0.3
+              }
+            ],
+            "rebate": {
+              "upTo": 500000,
+              "max": 12500
+            },
+            "declarations": true,
+            "surcharge": [
+              {
+                "above": 5000000,
+                "rate": 0.1
+              },
+              {
+                "above": 10000000,
+                "rate": 0.15
+              },
+              {
+                "above": 20000000,
+                "rate": 0.25
+              },
+              {
+                "above": 50000000,
+                "rate": 0.37
+              }
+            ],
+            "cess": 0.04
+          }
+        }
+      },
+      "leave": {
+        "Annual": {
+          "days": 15,
+          "carryForward": 30
+        },
+        "Sick": {
+          "days": 8
+        },
+        "Casual": {
+          "days": 6
+        }
+      },
+      "holidays": [
+        "01-26",
+        "08-15",
+        "10-02"
+      ],
+      "settlement": {
+        "gratuity": {
+          "minYears": 5,
+          "days": 15,
+          "divisor": 26,
+          "cap": 2000000
+        },
+        "encashment": {
+          "leave": "Annual",
+          "divisor": 30
+        }
+      },
+      "notes": [
+        "Tamil Nadu professional tax is a simplified two-band figure: verify with the local body.",
+        "HRA exemption and loss set-off are not modelled."
+      ]
+    }
+  ]
+}

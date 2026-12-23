@@ -32,6 +32,8 @@ type Access struct {
 	Role       string   `json:"role"`
 	EmployeeID string   `json:"employeeId"`
 	UnitIDs    []string `json:"unitIds"`
+	// POS is whether the organization uses the POS app; set per request.
+	POS bool `json:"pos"`
 }
 
 var forbidden = &Error{http.StatusForbidden, "This is outside your payroll access."}
@@ -197,6 +199,44 @@ func only[V any](m map[string]V, ids map[string]bool) map[string]V {
 	return out
 }
 
+// mask hides all but the last four characters of an identifier or account number.
+func mask(v string) string {
+	r := []rune(v)
+	keep := 0
+	if len(r) > 4 {
+		keep = 4
+	}
+	return strings.Repeat("•", len(r)-keep) + string(r[len(r)-keep:])
+}
+
+// Unmask restores the stored PAN and bank account when an employee is saved with the masked values the
+// caller was shown, so that editing a record does not require knowing them.
+func (s *State) Unmask(name string, payload []byte) []byte {
+	var fields map[string]json.RawMessage
+	if name != "employee.save" || json.Unmarshal(payload, &fields) != nil {
+		return payload
+	}
+	var id string
+	if json.Unmarshal(fields["id"], &id) != nil {
+		return payload
+	}
+	p := s.person(strings.TrimSpace(id))
+	if p == nil {
+		return payload
+	}
+	for key, stored := range map[string]string{"pan": p.PAN, "bank": p.Bank} {
+		var sent string
+		if stored != "" && json.Unmarshal(fields[key], &sent) == nil && sent == mask(stored) {
+			fields[key], _ = json.Marshal(stored)
+		}
+	}
+	out, err := json.Marshal(fields)
+	if err != nil {
+		return payload
+	}
+	return out
+}
+
 // Project returns the part of the workspace a may see (hierarchy.ts projectWorkspace, plus tenant-wide
 // sections removed for non-administrators). s is not changed.
 func (s *State) Project(a Access, user string) *State {
@@ -204,6 +244,7 @@ func (s *State) Project(a Access, user string) *State {
 		return s
 	}
 	out := s.Clone()
+	out.Inbox, out.Received = nil, nil
 	ids := out.scope(a)
 	if a.EmployeeID != "" {
 		ids[a.EmployeeID] = true
@@ -215,6 +256,12 @@ func (s *State) Project(a Access, user string) *State {
 		}
 		return ids[p.ID]
 	})
+	// Only administrators, who run payments, see other people's PAN and bank account.
+	for i := range out.People {
+		if p := &out.People[i]; p.ID != a.EmployeeID {
+			p.PAN, p.Bank = mask(p.PAN), mask(p.Bank)
+		}
+	}
 	// A reporting line to someone outside the view would dangle.
 	for i := range out.People {
 		if !ids[out.People[i].Manager] {
@@ -223,6 +270,11 @@ func (s *State) Project(a Access, user string) *State {
 	}
 	out.EmployeeProfiles = only(out.EmployeeProfiles, ids)
 	out.EmployeeDeclarations = only(out.EmployeeDeclarations, ids)
+	for id, profile := range out.EmployeeProfiles {
+		if id != a.EmployeeID {
+			profile["PAN"], profile["Bank account"] = mask(profile["PAN"]), mask(profile["Bank account"])
+		}
+	}
 	out.Requests = filter(out.Requests, func(r Request) bool { return ids[r.EmployeeID] })
 	out.Audit = filter(out.Audit, func(e Audit) bool { return e.Actor == user || ids[e.EmployeeID] })
 	if !ids[DefaultEmployee] {
@@ -234,6 +286,9 @@ func (s *State) Project(a Access, user string) *State {
 		for key := range out.Declarations {
 			out.Declarations[key] = Declaration{}
 		}
+	}
+	if a.EmployeeID != DefaultEmployee && ids[DefaultEmployee] {
+		out.Profile["PAN"], out.Profile["Bank account"] = mask(out.Profile["PAN"]), mask(out.Profile["Bank account"])
 	}
 	trim := func(r *Run) {
 		r.Adjustments = only(r.Adjustments, ids)
@@ -250,6 +305,7 @@ func (s *State) Project(a Access, user string) *State {
 		return branches[b.ID] || slices.Contains(a.UnitIDs, b.BusinessUnitID)
 	})
 	out.POS.Shifts = filter(out.POS.Shifts, func(r Shift) bool { return ids[r.EmployeeID] })
+	out.Loans = filter(out.Loans, func(l Loan) bool { return ids[l.EmployeeID] })
 	out.Filings, out.Integrations = []Filing{}, []Integration{}
 	if a.Role == AccessEmployee {
 		out.Notifications = []Notification{}
@@ -259,9 +315,9 @@ func (s *State) Project(a Access, user string) *State {
 }
 
 // selfService commands act on the user's own record.
-var selfService = []string{"profile.save", "tax.save", "request.submit", "request.cancel", "support.reply", "notifications.read"}
+var selfService = []string{"profile.save", "tax.save", "tax.regime", "request.submit", "request.cancel", "support.reply", "notifications.read"}
 
-var adminOnly = []string{"workspace.reset", "backup.restore", "settings.save", "integration.toggle", "integration.sync",
+var adminOnly = []string{"rules.save", "rules.reset", "workspace.reset", "backup.restore", "settings.save", "integration.toggle", "integration.sync",
 	"filing.state", "filing.submit", "payroll.advance", "payroll.new"}
 
 // Permit rejects a command a's role never allows.
@@ -308,6 +364,33 @@ func index[T any](rows []T, key func(T) string) map[string]T {
 	return out
 }
 
+// changesOwnPay reports whether a command raises or approves something for the user running it: their own
+// salary, status, payment inputs, attendance or requests (segregation of duties).
+func changesOwnPay(id, name string, before, after *State) bool {
+	if was, is := before.person(id), after.person(id); was != nil && is != nil &&
+		name != "profile.save" && name != "employee.onboard" && name != "tax.regime" && !same(was, is) {
+		return true
+	}
+	if !same(before.Run.Adjustments[id], after.Run.Adjustments[id]) {
+		return true
+	}
+	loans := func(s *State) []Loan { return filter(s.Loans, func(l Loan) bool { return l.EmployeeID == id }) }
+	if !same(loans(before), loans(after)) {
+		return true
+	}
+	own := func(s *State) []Shift { return filter(s.POS.Shifts, func(r Shift) bool { return r.EmployeeID == id }) }
+	if !same(own(before), own(after)) {
+		return true
+	}
+	if name != "request.decide" {
+		return false
+	}
+	requests := func(s *State) []Request {
+		return filter(s.Requests, func(r Request) bool { return r.EmployeeID == id })
+	}
+	return !same(requests(before), requests(after))
+}
+
 // Guard checks what a command actually changed, so that it holds however the payload named its target.
 func Guard(a Access, name string, before, after *State) error {
 	if a.Role == AccessAdmin {
@@ -322,8 +405,13 @@ func Guard(a Access, name string, before, after *State) error {
 	if !same(before.Organization, after.Organization) || !same(before.Settings, after.Settings) ||
 		!same(before.Filings, after.Filings) || !same(before.Integrations, after.Integrations) ||
 		!same(before.Runs, after.Runs) || before.Run.Month != after.Run.Month || before.Run.Stage != after.Run.Stage ||
-		before.Run.Paid != after.Run.Paid || before.Run.PaidAt != after.Run.PaidAt {
+		before.Run.Paid != after.Run.Paid || before.Run.PaidAt != after.Run.PaidAt || !same(before.Rules, after.Rules) ||
+		!same(before.Run.Queued, after.Run.Queued) {
 		return forbidden
+	}
+
+	if a.EmployeeID != "" && changesOwnPay(a.EmployeeID, name, before, after) {
+		return &Error{http.StatusForbidden, "Someone else must approve or change your own pay."}
 	}
 
 	person := func(p Person) string { return p.ID }
@@ -334,6 +422,7 @@ func Guard(a Access, name string, before, after *State) error {
 		switch {
 		case !exists || !slices.Equal(old.ManagedUnitIDs, new.ManagedUnitIDs):
 			return forbidden
+		case name == "tax.regime" && id == a.EmployeeID:
 		case name == "profile.save" && id == a.EmployeeID:
 			// The email links the record to the sign-in account.
 			if !strings.EqualFold(old.Email, new.Email) && !managed[id] {
@@ -372,6 +461,27 @@ func Guard(a Access, name string, before, after *State) error {
 	for _, id := range keys {
 		if !ids[id] {
 			return forbidden
+		}
+	}
+
+	loan := func(l Loan) string { return l.ID }
+	wasL, isL := index(before.Loans, loan), index(after.Loans, loan)
+	for _, id := range changed(wasL, isL) {
+		old, existed := wasL[id]
+		new, exists := isL[id]
+		if existed && !managed[old.EmployeeID] || exists && !managed[new.EmployeeID] {
+			return forbidden
+		}
+	}
+	// Each approval level needs a different person.
+	if name == "request.decide" && len(after.Audit) > 0 {
+		for _, r := range after.Requests {
+			i := slices.IndexFunc(before.Requests, func(o Request) bool { return o.ID == r.ID })
+			if i >= 0 && r.Level > before.Requests[i].Level && slices.ContainsFunc(before.Audit, func(e Audit) bool {
+				return e.Action == "request.decide · "+r.ID && e.Actor == after.Audit[0].Actor
+			}) {
+				return &Error{http.StatusForbidden, "Another person must give the next approval."}
+			}
 		}
 	}
 

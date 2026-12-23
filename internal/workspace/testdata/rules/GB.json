@@ -1,0 +1,107 @@
+{
+  "country": "GB",
+  "currency": "GBP",
+  "taxYear": "Tax year 2026-27",
+  "sources": [
+    "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+    "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627"
+  ],
+  "versions": [
+    {
+      "effectiveFrom": "2026-04-06",
+      "structure": {
+        "basic": 0.5,
+        "hra": 0.2,
+        "special": 0.3
+      },
+      "contributions": [
+        {
+          "id": "ni",
+          "name": "National Insurance",
+          "base": "gross",
+          "employee": 0.08,
+          "employer": 0,
+          "from": 1048,
+          "cap": 4189
+        },
+        {
+          "id": "ni-upper",
+          "name": "National Insurance (upper)",
+          "base": "gross",
+          "employee": 0.02,
+          "employer": 0,
+          "from": 4189
+        },
+        {
+          "id": "ni-employer",
+          "name": "Employer National Insurance",
+          "base": "gross",
+          "employee": 0,
+          "employer": 0.15,
+          "from": 417
+        },
+        {
+          "id": "pension",
+          "name": "Workplace pension",
+          "base": "gross",
+          "employee": 0.05,
+          "employer": 0.03,
+          "from": 520,
+          "cap": 4189,
+          "minGross": 833
+        }
+      ],
+      "levies": [],
+      "incomeTax": {
+        "default": "standard",
+        "regimes": {
+          "standard": {
+            "standardDeduction": 12570,
+            "taperAbove": 100000,
+            "taperRate": 0.5,
+            "slabs": [
+              {
+                "upTo": 37700,
+                "rate": 0.2
+              },
+              {
+                "upTo": 125140,
+                "rate": 0.4
+              },
+              {
+                "rate": 0.45
+              }
+            ]
+          }
+        }
+      },
+      "leave": {
+        "Annual": {
+          "days": 28,
+          "carryForward": 8
+        },
+        "Sick": {
+          "days": 10
+        },
+        "Casual": {
+          "days": 0
+        }
+      },
+      "holidays": [
+        "01-01",
+        "12-25",
+        "12-26"
+      ],
+      "settlement": {
+        "encashment": {
+          "leave": "Annual",
+          "divisor": 30
+        }
+      },
+      "notes": [
+        "No Scottish rates, tax codes, student loans or salary sacrifice.",
+        "Thresholds are applied per month."
+      ]
+    }
+  ]
+}

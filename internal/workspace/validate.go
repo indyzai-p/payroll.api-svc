@@ -185,6 +185,23 @@ func (s *State) Validate() error {
 		}
 	}
 
+	for country, r := range s.Rules {
+		if !slices.Contains(countries, country) || r.Country != country {
+			return fail("unknown rules country")
+		}
+		if err := r.check(); err != nil {
+			return err
+		}
+	}
+	if !unique(s.Loans, func(l Loan) string { return l.ID }) {
+		return fail("duplicate loans")
+	}
+	for _, l := range s.Loans {
+		if l.ID == "" || !known(l.EmployeeID) || !nonNegative(l.Monthly, l.Balance) {
+			return fail("invalid loan")
+		}
+	}
+
 	if !unique(s.Runs, func(r Run) string { return r.Month }) {
 		return fail("duplicate payroll periods")
 	}
@@ -193,7 +210,7 @@ func (s *State) Validate() error {
 			return fail("invalid payroll cycle")
 		}
 		for id, a := range cycle.Adjustments {
-			if !known(id) || !nonNegative(a.Bonus, a.Arrears, a.Overtime, a.Commission, a.Deduction) {
+			if !known(id) || !nonNegative(a.Bonus, a.Arrears, a.Overtime, a.Commission, a.Deduction, a.LOPDays) || a.LOPDays > 30 {
 				return fail("invalid payroll input")
 			}
 		}

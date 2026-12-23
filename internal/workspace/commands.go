@@ -82,6 +82,10 @@ func init() {
 		"integration.toggle":  integrationToggle,
 		"integration.sync":    integrationSync,
 		"notifications.read":  notificationsRead,
+		"loan.save":           loanSave,
+		"tax.regime":          taxRegime,
+		"rules.save":          rulesSave,
+		"rules.reset":         rulesReset,
 		// employee.bulk and backup.restore write their own audit entries; see Apply.
 		"employee.bulk":  nil,
 		"backup.restore": nil,
@@ -118,6 +122,10 @@ func Apply(source *State, name string, payload []byte, actor Actor) (*State, err
 		next, err = employeeBulk(source, payload, actor)
 	case "backup.restore":
 		next, err = backupRestore(payload, actor)
+		if err == nil {
+			// A backup holds no event data: keep what has arrived.
+			next.Inbox, next.Received = source.Clone().Inbox, slices.Clone(source.Received)
+		}
 	default:
 		next = source.Clone()
 		var target string
@@ -220,6 +228,12 @@ func employeeSave(s *State, payload []byte, actor Actor) (string, error) {
 		return "", err
 	}
 	p.ID, p.POSStaffID = id, strings.TrimSpace(p.POSStaffID)
+	if _, err := time.Parse(time.DateOnly, p.Joined); p.Joined != "" && err != nil {
+		return "", invalid("Enter the joining date as YYYY-MM-DD.")
+	}
+	if _, ok := s.rulesFor(countryOf(p.Currency), "").IncomeTax.Regimes[p.TaxRegime]; p.TaxRegime != "" && !ok {
+		return "", invalid("Unknown tax regime.")
+	}
 	if strings.TrimSpace(p.Name) == "" || strings.TrimSpace(p.Role) == "" || !(p.CTC > 0) {
 		return "", invalid("Name, role and a positive annual salary are required.")
 	}
@@ -264,7 +278,11 @@ func employeeSave(s *State, payload []byte, actor Actor) (string, error) {
 		}
 	}
 	p.ID = fmt.Sprintf("IZ%03d", highest+1)
-	p.Name, p.Status, p.Joined, p.Onboarding = strings.TrimSpace(p.Name), "Active", actor.Now.UTC().Format(time.DateOnly), []string{}
+	// Staff who already work here keep their date; pay is prorated in the month of joining.
+	if p.Joined == "" {
+		p.Joined = actor.Now.UTC().Format(time.DateOnly)
+	}
+	p.Name, p.Status, p.Onboarding = strings.TrimSpace(p.Name), "Active", []string{}
 	s.People = append(s.People, p)
 	return "", nil
 }
@@ -327,7 +345,8 @@ func employeeExit(s *State, payload []byte, actor Actor) (string, error) {
 	}
 	s.Requests = append([]Request{{
 		ID: "FN-" + actor.millis(), EmployeeID: e.ID, Kind: "Exit settlement", Title: "Full & final settlement",
-		Amount: math.Floor(amounts.Net + 0.5), Status: "Pending", History: []string{"Exit initiated"},
+		// Approved expenses are added when it is paid.
+		Amount: math.Floor(amounts.Net - amounts.Expenses + s.settlementExtras(*e) + 0.5), Status: "Pending", History: []string{"Exit initiated"},
 	}}, s.Requests...)
 	return p.ID, nil
 }
@@ -381,10 +400,13 @@ func payrollAdjust(s *State, payload []byte, _ Actor) (string, error) {
 	if err := decode(p.Values, &a); err != nil {
 		return "", err
 	}
-	if min(a.Bonus, a.Arrears, a.Overtime, a.Commission, a.Deduction) < 0 {
+	if min(a.Bonus, a.Arrears, a.Overtime, a.Commission, a.Deduction, a.LOPDays) < 0 {
 		return "", invalid("Payroll inputs must be non-negative numbers.")
 	}
-	if pay(*e, a, s.Requests).Net < 0 {
+	if a.LOPDays > 30 {
+		return "", invalid("Loss-of-pay days cannot exceed 30.")
+	}
+	if s.payWith(*e, a).Net < 0 {
 		return "", invalid("Deductions cannot exceed net earnings.")
 	}
 	s.Run.Adjustments[p.ID] = a
@@ -405,6 +427,9 @@ func payrollAdvance(s *State, payload []byte, actor Actor) (string, error) {
 	if s.Run.Paid {
 		return "", invalid("This payroll has already been disbursed.")
 	}
+	if s.Run.Queued != nil {
+		return "", invalid("This payroll is being processed.")
+	}
 	switch s.Run.Stage {
 	case 0:
 		if slices.ContainsFunc(s.People, func(e Person) bool {
@@ -424,6 +449,12 @@ func payrollAdvance(s *State, payload []byte, actor Actor) (string, error) {
 			return "", invalid("Confirm approval before proceeding.")
 		}
 	}
+	// Someone added from POS after the run started has no bank details yet.
+	if s.Run.Stage == 4 && slices.ContainsFunc(s.cyclePeople(), func(e Person) bool {
+		return e.Bank == "" || e.PAN == ""
+	}) {
+		return "", invalid("Complete employee bank, PAN and salary details first.")
+	}
 	if s.Run.Stage != 4 {
 		s.Run.Stage++
 		return "", nil
@@ -435,7 +466,9 @@ func payrollAdvance(s *State, payload []byte, actor Actor) (string, error) {
 	for _, e := range s.cyclePeople() {
 		recipients[e.ID], _ = s.cyclePay(e)
 	}
-	s.Run.Snapshots, s.Run.Paid, s.Run.PaidAt = &recipients, true, actor.stamp()
+	s.Run.Snapshots, s.Run.Paid, s.Run.PaidAt, s.Run.Queued = &recipients, true, actor.stamp(), nil
+	s.recoverLoans(recipients)
+	s.fileAmounts(recipients)
 	s.Runs = append([]Run{s.Run}, s.Runs...)
 	for i := range s.Requests {
 		r := &s.Requests[i]
@@ -506,7 +539,7 @@ func requestSubmit(s *State, payload []byte, actor Actor) (string, error) {
 		return "", invalid("You can only submit leave for yourself.")
 	}
 	if p.Date != "" {
-		if _, err := leaveDays(p.Date, p.Date); err != nil {
+		if _, err := leaveDays(p.Date, p.Date, nil); err != nil {
 			return "", err
 		}
 	}
@@ -524,14 +557,22 @@ func requestSubmit(s *State, payload []byte, actor Actor) (string, error) {
 			return "", invalid("Attach a receipt before submitting.")
 		}
 	case "Leave":
-		if _, ok := leaveAllowance[p.LeaveType]; !ok {
+		who := s.person(actor.Employee)
+		if who == nil {
+			return "", notFound("Employee not found.")
+		}
+		rules := s.rulesFor(countryOf(who.Currency), s.Run.Month)
+		if _, ok := rules.Leave[p.LeaveType]; !ok && p.LeaveType != Unpaid {
 			return "", invalid("Choose a valid leave type.")
 		}
-		n, err := leaveDays(p.From, p.To)
+		n, err := leaveDays(p.From, p.To, rules.Holidays)
 		if err != nil {
 			return "", err
 		}
-		if n > s.leaveBalance(p.LeaveType, actor.Employee) {
+		if n == 0 {
+			return "", invalid("Those dates are public holidays.")
+		}
+		if p.LeaveType != Unpaid && n > s.leaveBalance(p.LeaveType, actor.Employee, s.leaveYear(p.From)) {
 			return "", invalid("Not enough leave balance.")
 		}
 		if slices.ContainsFunc(s.Requests, func(r Request) bool {
@@ -739,6 +780,143 @@ func taxSave(s *State, payload []byte, actor Actor) (string, error) {
 	return "", nil
 }
 
+// loans and recoveries
+
+func loanSave(s *State, payload []byte, _ Actor) (string, error) {
+	var p struct {
+		ID         string  `json:"id"`
+		EmployeeID string  `json:"employeeId"`
+		Title      string  `json:"title"`
+		Monthly    float64 `json:"monthly"`
+		Balance    float64 `json:"balance"`
+	}
+	if err := decode(payload, &p, "employeeId", "title", "monthly", "balance"); err != nil {
+		return "", err
+	}
+	if s.locked() {
+		return "", errLocked
+	}
+	p.ID, p.Title = strings.TrimSpace(p.ID), strings.TrimSpace(p.Title)
+	if p.Title == "" || p.Monthly < 0 || p.Balance < 0 {
+		return "", invalid("Enter a description and non-negative amounts.")
+	}
+	if s.person(p.EmployeeID) == nil {
+		return "", notFound("Employee not found.")
+	}
+	loan := Loan{p.ID, p.EmployeeID, p.Title, p.Monthly, p.Balance}
+	if p.ID == "" {
+		loan.ID = "LN-" + uuid()
+		s.Loans = append(s.Loans, loan)
+		return "", nil
+	}
+	i := slices.IndexFunc(s.Loans, func(l Loan) bool { return l.ID == p.ID })
+	if i < 0 || s.Loans[i].EmployeeID != p.EmployeeID {
+		return "", notFound("Loan not found.")
+	}
+	s.Loans[i] = loan
+	return p.ID, nil
+}
+
+// recoverLoans takes what a paid cycle recovered off each balance.
+func (s *State) recoverLoans(paid map[string]Amounts) {
+	for i := range s.Loans {
+		for _, line := range paid[s.Loans[i].EmployeeID].Lines {
+			if line.ID == s.Loans[i].ID {
+				s.Loans[i].Balance = math.Max(0, s.Loans[i].Balance-line.Employee)
+			}
+		}
+	}
+}
+
+// fileAmounts sets what the returns of each state owe for a paid Indian cycle.
+func (s *State) fileAmounts(paid map[string]Amounts) {
+	for i := range s.Filings {
+		f := &s.Filings[i]
+		if f.Status == "Filed" {
+			continue
+		}
+		total := 0.0
+		for _, p := range s.People {
+			a, ok := paid[p.ID]
+			if !ok || p.Currency != "INR" || p.State != f.State {
+				continue
+			}
+			both := func(id string) float64 {
+				for _, line := range a.Lines {
+					if line.ID == id {
+						return line.Employee + line.Employer
+					}
+				}
+				return 0
+			}
+			total += map[string]float64{"Provident Fund (PF)": both("pf"), "ESI": both("esi"), "TDS (Form 24Q)": a.TDS, "Professional Tax": a.PT}[f.Name]
+		}
+		f.Amount = math.Floor(total + 0.5)
+	}
+}
+
+func taxRegime(s *State, payload []byte, actor Actor) (string, error) {
+	var p struct {
+		Regime string `json:"regime"`
+	}
+	if err := decode(payload, &p, "regime"); err != nil {
+		return "", err
+	}
+	if s.locked() {
+		return "", errLocked
+	}
+	e := s.person(actor.Employee)
+	if e == nil {
+		return "", notFound("Employee not found.")
+	}
+	if _, ok := s.rulesFor(countryOf(e.Currency), "").IncomeTax.Regimes[p.Regime]; !ok {
+		return "", invalid("Unknown tax regime.")
+	}
+	e.TaxRegime = p.Regime
+	return "", nil
+}
+
+// country rules
+
+func rulesSave(s *State, payload []byte, _ Actor) (string, error) {
+	var p struct {
+		Country string       `json:"country"`
+		Rules   CountryRules `json:"rules"`
+	}
+	if err := decode(payload, &p, "country", "rules"); err != nil {
+		return "", err
+	}
+	if s.locked() && !s.Run.Paid {
+		return "", errLocked
+	}
+	if !slices.Contains(countries, p.Country) {
+		return "", invalid("Unsupported country.")
+	}
+	p.Rules.Country, p.Rules.Currency = p.Country, countryCurrency[p.Country]
+	if err := p.Rules.check(); err != nil {
+		return "", invalid(err.Error())
+	}
+	if s.Rules == nil {
+		s.Rules = map[string]CountryRules{}
+	}
+	s.Rules[p.Country] = p.Rules
+	return p.Country, nil
+}
+
+func rulesReset(s *State, payload []byte, _ Actor) (string, error) {
+	var p struct {
+		Country string `json:"country"`
+	}
+	if err := decode(payload, &p, "country"); err != nil {
+		return "", err
+	}
+	if s.locked() && !s.Run.Paid {
+		return "", errLocked
+	}
+	delete(s.Rules, p.Country)
+	return p.Country, nil
+}
+
 // compliance, settings, integrations
 
 func filingSubmit(s *State, payload []byte, actor Actor) (string, error) {
@@ -878,6 +1056,7 @@ func backupRestore(payload []byte, actor Actor) (*State, error) {
 		s.Organization = Organization{Units: []OrgUnit{}}
 	}
 	s.normalize()
+	s.dropDefaultRules()
 	if err := s.Validate(); err != nil {
 		return nil, errBackup
 	}

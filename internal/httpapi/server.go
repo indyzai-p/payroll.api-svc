@@ -34,6 +34,10 @@ type Server struct {
 	// subdomain wildcard ("*.indyzai.local").
 	Origins []string
 	Ping    func(context.Context) error
+	// POS, when set, limits POS features to organizations that have the app.
+	POS POS
+	// Async leaves disbursements to the payroll worker.
+	Async bool
 }
 
 // Handler returns the routes with CORS and response headers applied.
@@ -127,6 +131,7 @@ type caller struct {
 	Session
 	tenant Tenant
 	nodes  []workspace.Node
+	token  string
 }
 
 // load returns the tenant's workspace with the auth tree applied, and what the caller may do in it.
@@ -140,6 +145,13 @@ func (s *Server) load(ctx context.Context, c caller) (*workspace.State, int64, w
 	if !ok {
 		return nil, 0, access, &workspace.Error{Status: http.StatusForbidden,
 			Message: "You do not have payroll access to this organization. Ask an administrator to add you as an employee or give you a unit to manage."}
+	}
+	access.POS = s.POS == nil
+	if s.POS != nil {
+		// Without an answer POS features stay off; the rest of payroll still works.
+		if access.POS, err = s.POS.Enabled(ctx, c.token, c.tenant.ID); err != nil {
+			slog.Warn("POS access", "error", err)
+		}
 	}
 	return state, revision, access, nil
 }
@@ -187,7 +199,7 @@ func (s *Server) workspace(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusForbidden, "You are not a member of this organization.")
 		return
 	}
-	c := caller{Session: session, tenant: session.Tenants[i]}
+	c := caller{Session: session, tenant: session.Tenants[i], token: strings.TrimSpace(token)}
 	if s.Directory != nil {
 		c.nodes, err = s.Directory.Tree(r.Context(), strings.TrimSpace(token), tenant)
 		if errors.Is(err, ErrUnauthenticated) {
@@ -214,10 +226,11 @@ func (s *Server) read(w http.ResponseWriter, r *http.Request, c caller, path str
 		return
 	}
 	query := r.URL.Query()
-	if access.Role != workspace.AccessAdmin && !query.Has("employeeId") && slices.Contains([]string{"profile", "tax/declarations", "leave/balances", "payslips"}, path) {
+	// Personal reads are about the signed-in employee. Administrators without a record keep the default.
+	if (access.Role != workspace.AccessAdmin || access.EmployeeID != "") && !query.Has("employeeId") && slices.Contains([]string{"profile", "tax/declarations", "leave/balances", "payslips"}, path) {
 		query.Set("employeeId", access.EmployeeID)
 	}
-	state = state.Project(access, c.User)
+	state = state.Project(access, c.User).WithRules()
 	data, err := workspace.Read(state, path, query)
 	if err != nil {
 		problem(w, r, err)
@@ -229,7 +242,8 @@ func (s *Server) read(w http.ResponseWriter, r *http.Request, c caller, path str
 func (s *Server) write(w http.ResponseWriter, r *http.Request, c caller, path string) {
 	name := strings.ReplaceAll(path, "/", ".")
 	reset := name == "workspace.reset"
-	if !reset && !slices.Contains(workspace.CommandNames(), name) || strings.Contains(path, ".") {
+	sync := name == "pos.sync"
+	if !reset && !sync && !slices.Contains(workspace.CommandNames(), name) || strings.Contains(path, ".") {
 		if workspace.IsReadPath(path) {
 			fail(w, http.StatusMethodNotAllowed, "Endpoint not available for this method.")
 		} else {
@@ -261,23 +275,47 @@ func (s *Server) write(w http.ResponseWriter, r *http.Request, c caller, path st
 		problem(w, r, err)
 		return
 	}
+	if strings.HasPrefix(name, "pos.") && !access.POS {
+		fail(w, http.StatusForbidden, "This organization does not have the POS app.")
+		return
+	}
 	if revision != expected {
 		problem(w, r, workspace.ErrConflict)
 		return
 	}
 	employee := r.URL.Query().Get("employeeId")
-	if access.Role != workspace.AccessAdmin && employee == "" {
+	if (access.Role != workspace.AccessAdmin || access.EmployeeID != "") && employee == "" {
 		// Never the sample employee the engine would assume.
 		if employee = access.EmployeeID; employee == "" {
 			employee = "-"
 		}
 	}
+	actor := workspace.Actor{User: c.User, Employee: employee, Now: time.Now()}
 	var next *workspace.State
 	if reset {
 		next = workspace.Empty(time.Now())
 		next.SyncOrganization(c.tenant.ID, c.tenant.Name, c.nodes)
+	} else if sync {
+		if s.POS == nil {
+			fail(w, http.StatusServiceUnavailable, "POS is not connected.")
+			return
+		}
+		month, ok := state.Month()
+		if !ok {
+			fail(w, http.StatusConflict, "The payroll month is not set.")
+			return
+		}
+		ops, err := s.POS.Operations(r.Context(), c.token, c.tenant.ID, month)
+		if err != nil {
+			problem(w, r, err)
+			return
+		}
+		next = state.SyncPOS(ops, access, actor.Now)
 	} else {
-		next, err = workspace.Apply(state, name, body, workspace.Actor{User: c.User, Employee: employee, Now: time.Now()})
+		if access.Role != workspace.AccessAdmin {
+			body = state.Unmask(name, body)
+		}
+		next, err = workspace.Apply(state, name, body, actor)
 		if err == nil {
 			err = workspace.Guard(access, name, state, next)
 		}
@@ -285,11 +323,15 @@ func (s *Server) write(w http.ResponseWriter, r *http.Request, c caller, path st
 			problem(w, r, err)
 			return
 		}
+		// The disbursement was accepted: hand it to the worker.
+		if s.Async && next.Run.Paid && !state.Run.Paid {
+			next = state.QueuePayroll(actor)
+		}
 	}
 	revision, err = s.Store.Save(r.Context(), c.tenant.ID, c.User, revision, next)
 	if err != nil {
 		problem(w, r, err)
 		return
 	}
-	send(w, c, revision, map[string]any{"simulation": true, "message": "Operation completed"}, next.Project(access, c.User), access)
+	send(w, c, revision, map[string]any{"simulation": true, "message": "Operation completed"}, next.Project(access, c.User).WithRules(), access)
 }

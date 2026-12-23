@@ -1,0 +1,137 @@
+{
+  "country": "DE",
+  "currency": "EUR",
+  "taxYear": "Tax year 2026",
+  "sources": [
+    "https://dejure.org/gesetze/EStG/32a.html",
+    "https://www.haufe.de/personal/entgelt/beitragssaetze-zur-sozialversicherung_78_493770.html"
+  ],
+  "versions": [
+    {
+      "effectiveFrom": "2026-01-01",
+      "structure": {
+        "basic": 0.5,
+        "hra": 0.2,
+        "special": 0.3
+      },
+      "contributions": [
+        {
+          "id": "pension",
+          "name": "Pension insurance",
+          "base": "gross",
+          "employee": 0.093,
+          "employer": 0.093,
+          "cap": 8450
+        },
+        {
+          "id": "unemployment",
+          "name": "Unemployment insurance",
+          "base": "gross",
+          "employee": 0.013,
+          "employer": 0.013,
+          "cap": 8450
+        },
+        {
+          "id": "health",
+          "name": "Health insurance",
+          "base": "gross",
+          "employee": 0.0875,
+          "employer": 0.0875,
+          "cap": 5812.5
+        },
+        {
+          "id": "care",
+          "name": "Long-term care insurance",
+          "base": "gross",
+          "employee": 0.018,
+          "employer": 0.018,
+          "cap": 5812.5
+        }
+      ],
+      "levies": [],
+      "incomeTax": {
+        "default": "class1",
+        "regimes": {
+          "class1": {
+            "standardDeduction": 1266,
+            "deductContributions": [
+              "pension",
+              "health",
+              "care"
+            ],
+            "zones": [
+              {
+                "upTo": 12348,
+                "a": 0,
+                "b": 0,
+                "c": 0,
+                "offset": 0
+              },
+              {
+                "upTo": 17799,
+                "a": 914.51,
+                "b": 1400,
+                "c": 0,
+                "offset": 12348
+              },
+              {
+                "upTo": 69878,
+                "a": 173.1,
+                "b": 2397,
+                "c": 1034.87,
+                "offset": 17799
+              },
+              {
+                "upTo": 277825,
+                "a": 0,
+                "b": 4200,
+                "c": -11135.63,
+                "offset": 0
+              },
+              {
+                "a": 0,
+                "b": 4500,
+                "c": -19470.38,
+                "offset": 0
+              }
+            ],
+            "surtax": {
+              "rate": 0.055,
+              "exemptUpTo": 20350,
+              "phaseIn": 0.119
+            }
+          }
+        }
+      },
+      "leave": {
+        "Annual": {
+          "days": 20,
+          "carryForward": 10
+        },
+        "Sick": {
+          "days": 30
+        },
+        "Casual": {
+          "days": 0
+        }
+      },
+      "holidays": [
+        "01-01",
+        "05-01",
+        "10-03",
+        "12-25",
+        "12-26"
+      ],
+      "settlement": {
+        "encashment": {
+          "leave": "Annual",
+          "divisor": 30
+        }
+      },
+      "notes": [
+        "Tax class I approximation, not the official Programmablaufplan: no church tax, childless care surcharge or Saxony split.",
+        "Health insurance uses the 2.9% average additional contribution."
+      ]
+    }
+  ]
+}

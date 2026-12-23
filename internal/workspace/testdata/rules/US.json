@@ -1,0 +1,119 @@
+{
+  "country": "US",
+  "currency": "USD",
+  "taxYear": "Tax year 2026",
+  "sources": [
+    "https://www.aprio.com/insights-events/tax-rates-and-limits-reference-ins-article-tax/",
+    "https://bookkeepingsheets.com/tax-numbers-2026-2027/"
+  ],
+  "versions": [
+    {
+      "effectiveFrom": "2026-01-01",
+      "structure": {
+        "basic": 0.5,
+        "hra": 0.2,
+        "special": 0.3
+      },
+      "contributions": [
+        {
+          "id": "ss",
+          "name": "Social Security",
+          "base": "gross",
+          "employee": 0.062,
+          "employer": 0.062,
+          "cap": 15375
+        },
+        {
+          "id": "medicare",
+          "name": "Medicare",
+          "base": "gross",
+          "employee": 0.0145,
+          "employer": 0.0145
+        },
+        {
+          "id": "medicare-extra",
+          "name": "Additional Medicare",
+          "base": "gross",
+          "employee": 0.009,
+          "employer": 0,
+          "from": 16666.67
+        },
+        {
+          "id": "futa",
+          "name": "Federal unemployment (FUTA)",
+          "base": "gross",
+          "employee": 0,
+          "employer": 0.006,
+          "cap": 583.33
+        }
+      ],
+      "levies": [],
+      "incomeTax": {
+        "default": "single",
+        "regimes": {
+          "single": {
+            "standardDeduction": 16100,
+            "slabs": [
+              {
+                "upTo": 12400,
+                "rate": 0.1
+              },
+              {
+                "upTo": 50400,
+                "rate": 0.12
+              },
+              {
+                "upTo": 105700,
+                "rate": 0.22
+              },
+              {
+                "upTo": 201775,
+                "rate": 0.24
+              },
+              {
+                "upTo": 256225,
+                "rate": 0.32
+              },
+              {
+                "upTo": 640600,
+                "rate": 0.35
+              },
+              {
+                "rate": 0.37
+              }
+            ]
+          }
+        }
+      },
+      "leave": {
+        "Annual": {
+          "days": 15,
+          "carryForward": 0
+        },
+        "Sick": {
+          "days": 7
+        },
+        "Casual": {
+          "days": 3
+        }
+      },
+      "holidays": [
+        "01-01",
+        "06-19",
+        "07-04",
+        "11-11",
+        "12-25"
+      ],
+      "settlement": {
+        "encashment": {
+          "leave": "Annual",
+          "divisor": 30
+        }
+      },
+      "notes": [
+        "Federal tax for a single filer only: no state or local tax, other filing statuses or W-4 adjustments.",
+        "Annual wage caps are applied as a twelfth per month, not year to date."
+      ]
+    }
+  ]
+}

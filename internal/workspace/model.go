@@ -45,6 +45,9 @@ type Shift struct {
 	Hours      float64 `json:"hours"`
 	Overtime   float64 `json:"overtime"`
 	Approved   bool    `json:"approved"`
+	// From and To are set for attendance received from POS, so that overlapping reports count once.
+	From string `json:"from,omitempty"`
+	To   string `json:"to,omitempty"`
 }
 
 type POS struct {
@@ -73,6 +76,8 @@ type Person struct {
 	Email          string   `json:"email"`
 	Onboarding     []string `json:"onboarding"`
 	State          string   `json:"state"`
+	// TaxRegime picks one of the country's regimes; empty is its default.
+	TaxRegime string `json:"taxRegime,omitempty"`
 }
 
 type Request struct {
@@ -102,6 +107,8 @@ type Adjustment struct {
 	Overtime   float64 `json:"overtime"`
 	Commission float64 `json:"commission"`
 	Deduction  float64 `json:"deduction"`
+	// LOPDays are loss-of-pay (unpaid) days, on a 30-day month.
+	LOPDays float64 `json:"lopDays"`
 }
 
 // Amounts is one employee's pay for a cycle.
@@ -118,6 +125,31 @@ type Amounts struct {
 	Deductions float64 `json:"deductions"`
 	Expenses   float64 `json:"expenses"`
 	Net        float64 `json:"net"`
+	// Lines are the contributions, levies and recoveries behind the figures.
+	Lines []PayLine `json:"lines,omitempty"`
+}
+
+// PayLine is one contribution: what the employee pays and what the employer pays on top.
+type PayLine struct {
+	ID       string  `json:"id"`
+	Name     string  `json:"name"`
+	Employee float64 `json:"employee"`
+	Employer float64 `json:"employer"`
+}
+
+// Loan is a salary advance, loan or court order recovered from pay until the balance is zero.
+type Loan struct {
+	ID         string  `json:"id"`
+	EmployeeID string  `json:"employeeId"`
+	Title      string  `json:"title"`
+	Monthly    float64 `json:"monthly"`
+	Balance    float64 `json:"balance"`
+}
+
+// Queued is a disbursement waiting for the payroll worker.
+type Queued struct {
+	By string `json:"by"`
+	At string `json:"at"`
 }
 
 type Run struct {
@@ -128,6 +160,7 @@ type Run struct {
 	PaidAt      string                `json:"paidAt,omitempty"`
 	// Snapshots is a pointer so that a paid cycle keeps the field even when it is empty.
 	Snapshots *map[string]Amounts `json:"snapshots,omitempty"`
+	Queued    *Queued             `json:"queued,omitempty"`
 }
 
 type Filing struct {
@@ -190,6 +223,14 @@ type State struct {
 	Settings             Settings                          `json:"settings"`
 	Integrations         []Integration                     `json:"integrations"`
 	Notifications        []Notification                    `json:"notifications"`
+	Loans                []Loan                            `json:"loans,omitempty"`
+	// Rules are the organization's own country rules, replacing the database defaults. A view sent to a
+	// client holds the rules in force for every country instead (WithRules).
+	Rules       map[string]CountryRules `json:"rules,omitempty"`
+	CustomRules []string                `json:"customRules,omitempty"`
+	// Inbox holds events from other services that are not applied; Received the ids that are done.
+	Inbox    []InboxItem `json:"inbox,omitempty"`
+	Received []string    `json:"received,omitempty"`
 }
 
 // Empty is a tenant's workspace before anything has been entered; the payroll month is now's.

@@ -151,7 +151,7 @@ func Read(s *State, path string, q url.Values) (any, error) {
 	case "leave/balances":
 		items := []map[string]any{}
 		for _, kind := range []string{"Annual", "Sick", "Casual"} {
-			items = append(items, map[string]any{"type": kind, "available": s.leaveBalance(kind, personal)})
+			items = append(items, map[string]any{"type": kind, "available": s.leaveBalance(kind, personal, s.leaveYear(""))})
 		}
 		return map[string]any{"employeeId": personal, "items": items}, nil
 	case "payslips":

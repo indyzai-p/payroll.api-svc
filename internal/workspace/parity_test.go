@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"encoding/json"
+	"math"
 	"net/url"
 	"os"
 	"reflect"
@@ -36,6 +37,9 @@ var (
 	stamped   = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T[\d:.]+Z$`)
 )
 
+// recordedOn is the day testdata/parity.json was recorded: employees added in its steps joined then.
+const recordedOn = "2026-12-22"
+
 // scrub drops what may differ: generated ids and times, the audit actor, and empty optional lists.
 func scrub(v any) any {
 	switch x := v.(type) {
@@ -48,7 +52,7 @@ func scrub(v any) any {
 			if s, ok := item.(string); ok && s == "" && (k == "posStaffId" || k == "branchId" || k == "message") {
 				continue
 			}
-			if k == "actor" || k == "joined" && item == time.Now().UTC().Format(time.DateOnly) {
+			if k == "actor" || k == "joined" && (item == recordedOn || item == time.Now().UTC().Format(time.DateOnly)) {
 				continue
 			}
 			// Sample filing amounts and contacts exist only in the recording.
@@ -86,6 +90,12 @@ func diff(t *testing.T, at string, want, got any) {
 	t.Helper()
 	if reflect.DeepEqual(want, got) {
 		return
+	}
+	// The two languages may differ in the last bits of a sum.
+	if m, ok := want.(float64); ok {
+		if n, ok := got.(float64); ok && math.Abs(m-n) < 1e-6 {
+			return
+		}
 	}
 	a, aok := want.(map[string]any)
 	b, bok := got.(map[string]any)
