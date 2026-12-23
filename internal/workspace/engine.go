@@ -185,6 +185,10 @@ func joinVersions(rows []ruleRow) (map[string]CountryRules, error) {
 	return out, nil
 }
 
+// DefaultRules are the rules of every supported country as installed, without any organization's changes.
+// They are public figures, served to the salary calculator.
+func DefaultRules() map[string]CountryRules { return defaults() }
+
 func defaults() map[string]CountryRules {
 	if m := defaultRules.Load(); m != nil {
 		return *m

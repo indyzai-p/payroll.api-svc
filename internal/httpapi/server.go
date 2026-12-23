@@ -45,7 +45,19 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc(workspace.BasePath+"/", s.workspace)
+	// No sign-in: the landing page calculator needs the default rules and nothing about any organization.
+	mux.HandleFunc("GET "+workspace.BasePath+"/public/rules", s.publicRules)
 	return s.headers(mux)
+}
+
+func (s *Server) publicRules(w http.ResponseWriter, _ *http.Request) {
+	rules := workspace.DefaultRules()
+	if rules == nil {
+		fail(w, http.StatusServiceUnavailable, "The payroll rules are not loaded.")
+		return
+	}
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	reply(w, http.StatusOK, rules)
 }
 
 func (s *Server) originAllowed(origin string) bool {
