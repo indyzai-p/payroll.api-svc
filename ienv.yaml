@@ -1,0 +1,20 @@
+# Read by iEnv from each release tag (indyzai.infra/docs/deployment-vm.md). Listed settings and secrets must
+# have values in the iEnv environment (services.<name>.env / .secrets). Settings a service needs before iCreds
+# can serve it come from /etc/indyzai/bootstrap/<name>.env on the machine. A change to commands, role or
+# names needs a new approval.
+services:
+  - name: payroll-api
+    role: app
+    asset: indyzai-payroll-linux-{arch}.tar.gz
+    command: ./payroll-api-svc
+    health: http://127.0.0.1:8082/healthz
+    needs: [auth-api]
+    env: [DBSVC_ADDR, AUTH_GRPC_ADDR, AUTH_HTTP_URL, CORS_ORIGINS, HTTP_ADDR, PAYROLL_DB, POS_API_URL, PAYROLL_ENCRYPTION_ACTIVE_KEY_ID]
+    secrets: [DBSVC_TOKEN, AMQP_URL, PAYROLL_ENCRYPTION_KEYS]
+  - name: payroll-worker
+    role: app
+    asset: indyzai-payroll-linux-{arch}.tar.gz
+    command: ./payroll-api-svc worker
+    needs: [payroll-api]
+    env: [DBSVC_ADDR, AUTH_GRPC_ADDR, AUTH_HTTP_URL, CORS_ORIGINS, PAYROLL_DB, POS_API_URL, PAYROLL_ENCRYPTION_ACTIVE_KEY_ID]
+    secrets: [DBSVC_TOKEN, AMQP_URL, PAYROLL_ENCRYPTION_KEYS]
