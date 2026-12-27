@@ -9,6 +9,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"indyzai/payroll/internal/platform/telemetry"
 	"log/slog"
 	"net"
 	"net/http"
@@ -20,6 +21,7 @@ import (
 
 	"indyzai/payroll/internal/events"
 	"indyzai/payroll/internal/httpapi"
+	"indyzai/payroll/internal/platform/accesslog"
 	"indyzai/payroll/internal/platform/dbsvc"
 	"indyzai/payroll/internal/workspace"
 )
@@ -49,6 +51,11 @@ func healthcheck(addr string) error {
 }
 
 func run() error {
+	name := "payroll-api"
+	if len(os.Args) > 1 && os.Args[1] == "worker" {
+		name = "payroll-worker"
+	}
+	defer telemetry.Start(name)()
 	addr := env("HTTP_ADDR", ":8080")
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
 		return healthcheck(addr)
@@ -126,7 +133,7 @@ func run() error {
 		},
 	}
 	server := &http.Server{
-		Addr: addr, Handler: api.Handler(),
+		Addr: addr, Handler: accesslog.Handler(accesslog.New(telemetry.Tee(os.Stdout)), telemetry.HTTP(api.Handler(), accesslog.Route)),
 		ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute,
 	}
 	go func() {

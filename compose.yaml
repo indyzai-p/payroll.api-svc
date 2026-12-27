@@ -16,6 +16,7 @@ services:
     restart: always
     mem_limit: 96m
     environment: &environment
+      NEW_RELIC_LICENSE_KEY: ${NEW_RELIC_LICENSE_KEY:-}  # empty: New Relic is off
       PAYROLL_ASYNC: "true"
       PAYROLL_DB: ${PAYROLL_DB:-mysql}
       DBSVC_ADDR: ${DBSVC_ADDR:-db-${PAYROLL_DB:-mysql}-svc:9090}

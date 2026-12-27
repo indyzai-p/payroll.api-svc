@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"indyzai/payroll/internal/platform/accesslog"
 	"indyzai/payroll/internal/workspace"
 )
 
@@ -47,7 +48,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc(workspace.BasePath+"/", s.workspace)
 	// No sign-in: the landing page calculator needs the default rules and nothing about any organization.
 	mux.HandleFunc("GET "+workspace.BasePath+"/public/rules", s.publicRules)
-	return s.headers(mux)
+	return s.headers(accesslog.Routes(mux))
 }
 
 func (s *Server) publicRules(w http.ResponseWriter, _ *http.Request) {
@@ -175,6 +176,11 @@ func send(w http.ResponseWriter, c caller, revision int64, data any, state *work
 
 func (s *Server) workspace(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, workspace.BasePath+"/")
+	// The mux only matches the prefix; name known operations for the access log. Anything else stays
+	// under the prefix, so a made-up path is never logged.
+	if path == "tenants" || workspace.IsReadPath(path) || slices.Contains(workspace.CommandNames(), strings.ReplaceAll(path, "/", ".")) {
+		r.Pattern = workspace.BasePath + "/" + path
+	}
 	if r.Method != http.MethodGet && r.Method != http.MethodPost {
 		fail(w, http.StatusMethodNotAllowed, "Method not allowed.")
 		return
