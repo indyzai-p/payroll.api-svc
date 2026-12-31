@@ -8,7 +8,7 @@ services:
     asset: indyzai-payroll-linux-{arch}.tar.gz
     command: ./payroll-api-svc
     health: http://127.0.0.1:8082/healthz
-    needs: [auth-api]
+    needs: [auth-api, db-postgres]
     env: [DBSVC_ADDR, AUTH_GRPC_ADDR, AUTH_HTTP_URL, CORS_ORIGINS, HTTP_ADDR, PAYROLL_DB, POS_API_URL, PAYROLL_ENCRYPTION_ACTIVE_KEY_ID]
     secrets: [DBSVC_TOKEN, AMQP_URL, PAYROLL_ENCRYPTION_KEYS]
   - name: payroll-worker
